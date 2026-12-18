@@ -1,0 +1,33 @@
+{
+  "name": "mon-prof-3d",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Professeur particulier animé en 3D pour les lycéens",
+  "scripts": {
+    "dev": "node outils/build.js --dev",
+    "build": "node outils/build.js",
+    "build:claude": "node outils/build.js --claude",
+    "programme": "cd programme && python3 build.py",
+    "test": "node outils/test.js",
+    "test:parcours": "node tests/parcours.js",
+    "voix:installer": "bash outils/voix/installer.sh",
+    "voix:essai": ".venv-voix/bin/python outils/voix/voix.py essai",
+    "voix:enregistrer": ".venv-voix/bin/python outils/voix/voix.py enregistrer",
+    "voix": ".venv-voix/bin/python outils/voix/voix.py servir",
+    "voix:francais": ".venv-voix/bin/python outils/voix/voix.py francais",
+    "tout": "bash outils/tout.sh",
+    "etat": "tail -n 6 .tmp/voix.log",
+    "test:compte": "node tests/compte.js",
+    "deployer": "bash outils/deployer.sh"
+  },
+  "dependencies": {
+    "@pixiv/three-vrm": "^3.6.1",
+    "@supabase/supabase-js": "^2.120.1",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright": "^1.50.0"
+  }
+}

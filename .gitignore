@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-claude/
+.tmp/
+public/app.js
+public/app.js.map
+.env*
+.venv-voix/
+__pycache__/

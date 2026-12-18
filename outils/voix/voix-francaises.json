@@ -1,0 +1,122 @@
+{
+ "hugo": {
+  "genre": "m",
+  "source": "hf://kyutai/tts-voices/unmute-prod-website/freesound/519189_request-42---hmm-i-dont-knowwav.mp3"
+ },
+ "louis": {
+  "genre": "m",
+  "source": "hf://kyutai/tts-voices/unmute-prod-website/fabieng-enhanced-v2.wav"
+ },
+ "victor": {
+  "genre": "m",
+  "source": "hf://kyutai/tts-voices/unmute-prod-website/developer-1.mp3"
+ },
+ "adrien": {
+  "genre": "m",
+  "source": "hf://kyutai/tts-voices/cml-tts/fr/4482_3103_000063-0001_enhanced.wav"
+ },
+ "simon": {
+  "genre": "m",
+  "source": "hf://kyutai/tts-voices/cml-tts/fr/2114_1656_000053-0001_enhanced.wav"
+ },
+ "gabriel": {
+  "genre": "m",
+  "source": "hf://kyutai/tts-voices/cml-tts/fr/2223_1745_000009-0002_enhanced.wav"
+ },
+ "jules": {
+  "genre": "m",
+  "source": "hf://kyutai/tts-voices/cml-tts/fr/2216_1745_000007-0001_enhanced.wav"
+ },
+ "antoine": {
+  "genre": "m",
+  "source": "hf://kyutai/tts-voices/cml-tts/fr/928_486_000075-0001_enhanced.wav"
+ },
+ "marc": {
+  "genre": "m",
+  "source": "hf://kyutai/tts-voices/cml-tts/fr/4937_3731_000004-0001_enhanced.wav"
+ },
+ "nicolas": {
+  "genre": "m",
+  "source": "hf://kyutai/tts-voices/cml-tts/fr/4724_3731_000031-0001_enhanced.wav"
+ },
+ "bastien": {
+  "genre": "m",
+  "source": "hf://kyutai/tts-voices/cml-tts/fr/296_1028_000022-0001_enhanced.wav"
+ },
+ "remi": {
+  "genre": "m",
+  "source": "hf://kyutai/tts-voices/cml-tts/fr/4193_3103_000004-0001_enhanced.wav"
+ },
+ "theo": {
+  "genre": "m",
+  "source": "hf://kyutai/tts-voices/cml-tts/fr/9834_9697_000150-0003_enhanced.wav"
+ },
+ "martin": {
+  "genre": "m",
+  "source": "hf://kyutai/tts-voices/cml-tts/fr/8128_7016_000047-0002_enhanced.wav"
+ },
+ "olivier": {
+  "genre": "m",
+  "source": "hf://kyutai/tts-voices/cml-tts/fr/1770_1028_000036-0002_enhanced.wav"
+ },
+ "claire": {
+  "genre": "f",
+  "source": "hf://kyutai/tts-voices/unmute-prod-website/freesound/440565_why-is-there-educationwav.mp3"
+ },
+ "alice": {
+  "genre": "f",
+  "source": "hf://kyutai/tts-voices/unmute-prod-website/default_voice.wav"
+ },
+ "juliette": {
+  "genre": "f",
+  "source": "hf://kyutai/tts-voices/cml-tts/fr/3267_1902_000075-0001_enhanced.wav"
+ },
+ "manon": {
+  "genre": "f",
+  "source": "hf://kyutai/tts-voices/cml-tts/fr/7400_2928_000100-0001_enhanced.wav"
+ },
+ "louise": {
+  "genre": "f",
+  "source": "hf://kyutai/tts-voices/cml-tts/fr/7591_6742_000149-0002_enhanced.wav"
+ },
+ "camille": {
+  "genre": "f",
+  "source": "hf://kyutai/tts-voices/cml-tts/fr/579_2548_000015-0001_enhanced.wav"
+ },
+ "ines": {
+  "genre": "f",
+  "source": "hf://kyutai/tts-voices/cml-tts/fr/5830_4703_000037-0001_enhanced.wav"
+ },
+ "sarah": {
+  "genre": "f",
+  "source": "hf://kyutai/tts-voices/cml-tts/fr/6318_7016_000027-0002_enhanced.wav"
+ },
+ "emma": {
+  "genre": "f",
+  "source": "hf://kyutai/tts-voices/cml-tts/fr/10177_10625_000134-0003_enhanced.wav"
+ },
+ "zoe": {
+  "genre": "f",
+  "source": "hf://kyutai/tts-voices/cml-tts/fr/5207_3078_000031-0002_enhanced.wav"
+ },
+ "lucie": {
+  "genre": "f",
+  "source": "hf://kyutai/tts-voices/cml-tts/fr/12080_11650_000047-0001_enhanced.wav"
+ },
+ "jeanne": {
+  "genre": "f",
+  "source": "hf://kyutai/tts-voices/cml-tts/fr/12977_10625_000037-0001_enhanced.wav"
+ },
+ "margot": {
+  "genre": "f",
+  "source": "hf://kyutai/tts-voices/cml-tts/fr/10087_11650_000028-0002_enhanced.wav"
+ },
+ "elise": {
+  "genre": "f",
+  "source": "hf://kyutai/tts-voices/cml-tts/fr/10179_11051_000005-0001_enhanced.wav"
+ },
+ "nina": {
+  "genre": "f",
+  "source": "hf://kyutai/tts-voices/cml-tts/fr/5476_3103_000072-0001_enhanced.wav"
+ }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "./", "name": "Mon prof en 3D", "short_name": "Mon prof", "lang": "fr", "dir": "ltr",
+  "description": "Un professeur animé en 3D qui explique tout le programme du lycée, interroge et suit ton niveau.",
+  "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any",
+  "background_color": "#a9dcfa", "theme_color": "#1b2340", "categories": ["education"],
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icones/icone-masque-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Poser une question", "url": "./?ouvrir=chat" },
+    { "name": "Ma progression", "url": "./?ouvrir=stats" }
+  ]
+}

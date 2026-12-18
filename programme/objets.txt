@@ -1,0 +1,16 @@
+Maths|Seconde|bars/lock clock/balance gears/dice book/balance balance/lock rocket/ship plane/wave robot/gears ball/bars wave/ball coins/bars bars/network dice/tree robot/gears
+Maths|Première|bars/dominoes ball/balance clock/rocket bars/clock plane/bars wave/clock magnet/rocket planet/ship dice/tree dice/coins
+Maths|Terminale|dice/lock dominoes/robot ball/clock rocket/wall wave/ship ball/bars clock/plane gears/book flask/clock bars/wall wave/clock ship/plane plane/wall magnet/network apple/plane dice/ball robot/bars dice/bars
+Physique-Chimie|Seconde|flask/balance flask/molecule atom/magnet atom/molecule coins/atom flask/molecule flask/molecule planet/atom ball/clock ball/rocket wave/heart wave/planet wave/ship circuit/lamps
+Physique-Chimie|Première|flask/bars magnet/atom gears/flask flask/bars molecule/magnet molecule/flask molecule/gears flask/gears cannon/factory planet/magnet ship/flask rocket/ball circuit/factory ball/coins wave/ship wave/lamps
+Physique-Chimie|Terminale|flask/ball flask/bars flask/clock atom/clock balance/flask flask/balance circuit/magnet gears/lock rocket/ball ball/cannon planet/rocket ship/plane factory/coins flask/factory wave/bars wave/ship planet/wave atom/ball circuit/clock
+SVT|Seconde|cell/dna cell/plant earth/plant dna/dice volcano/clock ship/volcano plant/gears dna/cell clock/heart cell/earth cell/heart
+SVT|Première|cell/dna dna/robot dna/dice dna/earth dna/robot lock/flask earth/volcano plates/volcano plant/earth dna/dice cell/lock cell/heart lock/cell
+SVT|Terminale|dna/dice cell/dna dna/dice book/brain clock/volcano plates/earth plant/flask plant/dna earth/clock earth/factory brain/lamps brain/ball heart/gears balance/heart
+Informatique|Seconde|network/earth network/book network/earth bars/book earth/network robot/gears lamps/bars
+Informatique|Première|lamps/robot lamps/bars lamps/lock book/earth lock/book bars/gears network/robot gears/lamps tree/robot network/lock robot/lamps robot/gears robot/gears clock/book bars/dominoes book/tree coins/robot network/robot
+Informatique|Terminale|robot/gears coins/ship tree/network network/earth book/network robot/book clock/robot lamps/gears network/ship lock/network dominoes/tree gears/robot robot/clock tree/bars coins/book book/robot
+Informatique|Choisir|robot/gears network/robot gears/robot lamps/gears book/network
+Histoire-Géo|Seconde|castle/balance castle/earth ship/book ship/earth book/gears crown/castle balance/crown book/apple balance/crown earth/volcano ship/plant bars/earth plane/ship earth/gears
+Histoire-Géo|Première|flag/wall crown/cannon wall/crown balance/crown factory/gears cannon/crown book/flag earth/ship dominoes/cannon factory/cannon book/earth castle/network factory/ship plant/factory factory/earth
+Histoire-Géo|Terminale|coins/dominoes wall/book cannon/plane lock/flag earth/network earth/rocket flag/factory wall/earth flag/balance earth/network coins/flag ship/earth network/ship earth/coins earth/ship
