@@ -12,7 +12,8 @@ if [ ! -d .git ]; then # dossier copié à la main : on le relie au dépôt sans
 fi
 [ -f public/voix/index.json ] || echo "ATTENTION : pas encore de voix enregistrées (npm run voix:enregistrer)."
 npm test > .tmp/test.log 2>&1 || { tail -5 .tmp/test.log; echo "Les tests échouent : rien n'est envoyé."; exit 1; }
-git add -A
+if [ "$1" = "Voix enregistrées" ]; then git add public/voix # l'interface est peut-être en chantier : n'envoyer que les voix
+else git add -A; fi
 git diff --cached --quiet && { echo "Rien de nouveau à envoyer."; exit 0; }
 git diff --cached --stat | tail -8
 git commit -q -m "${1:-Mise à jour du site}"

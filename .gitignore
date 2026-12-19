@@ -8,3 +8,4 @@ public/app.js.map
 .venv-voix/
 __pycache__/
 voix-serveur/etats/
+maquettes/
