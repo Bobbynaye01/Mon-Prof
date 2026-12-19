@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><title>Mon prof en 3D</title>
+<html lang="fr" data-theme="sombre"><head><meta charset="utf-8"><title>Mon prof en 3D</title>
 <meta name="claude:search" content="A personal 3D cartoon tutor for French high-school pupils. They create a profile, choose one of six animated teachers and their class, then open a chapter in maths, physics, biology, computing or history-geography to watch a spoken, staged lesson written by AI, take an AI quiz, ask questions and follow their level over time.">
 <meta name="description" content="Un professeur animé en 3D qui explique tout le programme du lycée, répond aux questions, interroge et suit ton niveau."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icones/icone-192.png"><link rel="apple-touch-icon" href="icones/apple-180.png"><meta name="theme-color" content="#0d1a33"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mon prof">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -101,6 +101,24 @@ html[data-sous=non] #cap{position:absolute;width:1px;height:1px;overflow:hidden;
 .ask button{flex:none;white-space:nowrap}.ask .mic{padding-inline:14px}#ask .ask{position:static;flex-wrap:wrap;background:none}#ask .ask input{flex:1 1 170px}#ask .ask .go{flex:1 1 auto}#ask .alt{min-height:48px;font-size:17px;margin:8px 0 0}
 @media(max-width:430px){#ctl{gap:4px;padding:5px}#ctl button{font-size:14.5px;padding:6px 6px;gap:4px}#ctl .ico{width:18px;height:18px}.in>.ask{flex-wrap:wrap}.ask>#msg{flex:1 1 100%}.in>.ask .go{flex:1}}
 @media(max-width:370px){#ctl .ico{display:none}}
+
+/* ---- thème sombre (par défaut) ; Réglages > Apparence > Clair pour l'enlever ---- */
+html[data-theme=sombre]{--fond:#0d1a33;--lav:#22305a;--carte:#17264a;--bord:#2f4170;color-scheme:dark}
+html[data-theme=sombre] body{color:#eef1fb}
+html[data-theme=sombre] :is(.row,.bloc,.essentiel,.chart,.nums p,.lv,.in>.q,.log .prof,.faces button,.big,#ask .q,#cap,#busy,.voir,.subs button,.salut .pastille,#back){background:var(--carte);color:#eef1fb;border-color:var(--bord)}
+html[data-theme=sombre] :is(.in,#ask) button:not(.go):not(.lien):not(.seg button):not(.suite){background-color:var(--carte);color:#eef1fb;border-color:var(--bord)}
+html[data-theme=sombre] :is(.in,#ask) .alt{border-color:#eef1fb}html[data-theme=sombre] :is(.in,#ask) .alt:hover:not(:disabled){background:#22305a}
+html[data-theme=sombre] input{background:var(--carte);color:#eef1fb;border-color:var(--bord)}html[data-theme=sombre] input::placeholder{color:#a9b4d6}html[data-theme=sombre] .cherche input{border-color:var(--bord)}
+html[data-theme=sombre] .seg [aria-pressed=true],html[data-theme=sombre] .in .subs .actif,html[data-theme=sombre] .in .faces [aria-pressed=true]{background:var(--sun);color:var(--ink);border-color:var(--sun)}html[data-theme=sombre] .in .subs .actif .ico{color:var(--ink)}html[data-theme=sombre] .subs .actif u{background:var(--ink)}html[data-theme=sombre] .faces [aria-pressed=true] small{color:var(--ink)}
+html[data-theme=sombre] .in .big:hover{background:var(--sun);color:var(--ink)}html[data-theme=sombre] .in .row:hover{background:#1d2e58}
+html[data-theme=sombre] #ask .ans .good,html[data-theme=sombre] .in .ans .good{background:#15803d;border-color:#15803d;color:#fff}html[data-theme=sombre] #ask .ans .bad,html[data-theme=sombre] .in .ans .bad{background:#5a2330;border-color:#a8505d;color:#ffd9de}html[data-theme=sombre] .ans button:not(:disabled):hover{background-color:#22305a!important;border-color:var(--sun)!important}
+html[data-theme=sombre] .ring{background:radial-gradient(var(--carte) 56%,#0000 58%),conic-gradient(var(--r,#5b6a96) calc(var(--p)*1%),var(--bord) 0)}html[data-theme=sombre] .lvl .ring{background:radial-gradient(var(--lav) 56%,#0000 58%),conic-gradient(var(--r,#5b6a96) calc(var(--p)*1%),var(--bord) 0)}html[data-theme=sombre] .ring[data-l=low]{--r:#ff6b5c}html[data-theme=sombre] .ring[data-l=mid]{--r:#ffb020}html[data-theme=sombre] .ring[data-l=top]{--r:#34c46a}
+html[data-theme=sombre] .pts i{border-color:#eef1fb}html[data-theme=sombre] .pts .f{border-color:var(--sun);color:var(--ink)}html[data-theme=sombre] .jour p{border-color:var(--bord)}html[data-theme=sombre] .steps .f{background:#eef1fb}
+html[data-theme=sombre] .log .you{background:#2b3f7a}html[data-theme=sombre] .note{color:var(--ink)}html[data-theme=sombre] #bulle{color:var(--ink)}
+html[data-theme=sombre] .subs button .ico,html[data-theme=sombre] .pastille{color:color-mix(in srgb,var(--c) 55%,#fff)}html[data-theme=sombre] .lv u,html[data-theme=sombre] .subs u{background:color-mix(in srgb,var(--c) 60%,#fff)}html[data-theme=sombre] .spark polyline{stroke:var(--sun)}html[data-theme=sombre] .spark circle{fill:var(--sun)}
+html[data-theme=sombre] .browse #panel{box-shadow:0 -12px 30px -14px #000a}html[data-theme=sombre] #tabs{background:#081126;box-shadow:0 -1px 0 var(--bord)}
+html:not([data-theme=sombre]) #bulle{color:var(--ink)}
+html[data-theme=sombre] .cherche .ico{color:#eef1fb}html[data-theme=sombre] .seg button{color:#eef1fb;opacity:1}html[data-theme=sombre] .seg [aria-pressed=true]{color:var(--ink)}
 </style>
 <div id="head"><button id="back" hidden>Retour</button><span id="title"></span></div>
 <div id="hud" hidden>y = 2<sup id="hx">0</sup><br><b id="hy">1</b></div>
