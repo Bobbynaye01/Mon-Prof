@@ -12,7 +12,7 @@ const REGLE = 'Tu travailles uniquement pour une application de révision destin
 const trouverCle = () => (Deno.env.get('IA_CLE') ?? Object.values(Deno.env.toObject()).find((v) => v.trim().startsWith('gsk_')) ?? '').trim();
 // Si du LaTeX passe quand même : les délimiteurs et les exposants simples deviennent du texte.
 const EXP: Record<string, string> = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻', 'n': 'ⁿ' };
-const propre = (t: string) => t.replace(/\\{1,2}[()[\]]/g, '').replace(/\*\*/g, '').replace(/\^\{?([-0-9n]+)\}?/g, (_, x) => [...x].map((c) => EXP[c] ?? c).join(''));
+const propre = (t: string) => t.replace(/\\{1,2}[()[\]]/g, '').replace(/(^|[\s"(«])\*\*([^*\n]+)\*\*/g, '$1$2').replace(/\^\{?([-0-9n]+)\}?/g, (_, x) => [...x].map((c) => EXP[c] ?? c).join(''));
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
