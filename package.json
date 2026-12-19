@@ -19,7 +19,8 @@
     "tout": "bash outils/tout.sh",
     "etat": "tail -n 6 .tmp/voix.log",
     "test:compte": "node tests/compte.js",
-    "deployer": "bash outils/deployer.sh"
+    "deployer": "bash outils/deployer.sh",
+    "voix:enligne": "bash outils/voix/en-ligne.sh"
   },
   "dependencies": {
     "@pixiv/three-vrm": "^3.6.1",

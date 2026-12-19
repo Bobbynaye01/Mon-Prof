@@ -5,7 +5,7 @@ import { Compte, iaServeur } from './compte.js';
 import { pwa, startPwa, installer, garder, manquants } from './pwa.js';
 import { Stage } from './stage.js';
 import { PROP_NAMES } from './props.js';
-import { AI, opening, modelOf, modelParts, plainLesson, plainQuiz, findCourse } from './ai.js';
+import { AI, opening, modelOf, modelParts, plainLesson, plainQuiz, findCourse, findCourses } from './ai.js';
 import { Store, keyOf, levelName } from './store.js';
 import { ExponentialLesson, TEXT } from './flight.js';
 
@@ -163,6 +163,8 @@ async function quiz(c) {
 
 // ---- assistant ------------------------------------------------------------------
 const turns = []; let mic = null;
+// Ce que l'assistant doit savoir de l'application et de la classe de l'élève.
+const sommaire = () => Object.keys(SUBJECTS).map((m) => `${m} : ${list(m, me().cls).map((x) => x.t).join(', ')}`).join('\n');
 // Réponse tirée de nos cours quand l'IA n'est pas là.
 function reponseCours(q, c) { const f = findCourse(q, bank, c, me().cls); return f ? `${f.t}. Voici le résumé du cours, point par point. ${f.c}` : 'Je n’ai pas trouvé ce sujet dans mes cours. Essaie avec le nom du chapitre.'; }
 // Dicter sa question, avec le micro du navigateur.
@@ -173,9 +175,9 @@ function micro(input, send) {
 }
 function chat(c) {
   const log = h('div', { cls: 'log', 'aria-live': 'polite' }); const add = (who, t) => { const b = h('p', { cls: who }, t); log.append(b); $('panel').scrollTop = 1e6; return b; }; const i = h('input', { id: 'msg', placeholder: 'Écris ta question', 'aria-label': 'Ta question', autocomplete: 'off', maxlength: '600' }); const b = h('button', { cls: 'go', type: 'submit' }, 'Envoyer'); const m = h('button', { type: 'button', hidden: true, cls: 'mic' }, 'Parler');
-  const send = async (t) => { t = t.trim(); if (!t || b.disabled) return; i.value = ''; b.disabled = true; document.querySelector('.ideas')?.remove(); add('you', t); turns.push({ role: 'user', content: t }); const a = add('prof', 'Je réfléchis…'); stage.setAct('think'); voice.stop(); if (!ai.sample) { const r = reponseCours(t, c); turns.push({ role: 'assistant', content: r }); a.textContent = r; say(r, 'explain'); b.disabled = false; return; } try { const r = await ai.chat(turns, about(c), c, (x) => { a.textContent = x; $('panel').scrollTop = 1e6; }, undefined); turns.push({ role: 'assistant', content: r }); a.textContent = r; if (a.isConnected) say(r, 'explain'); } catch (e) { turns.pop(); a.textContent = e?.code === 'rate_limited' ? 'Trop de questions d’un coup. Réessaie dans une minute.' : 'Je n’arrive pas à répondre pour l’instant. Réessaie.'; } b.disabled = false; };
+  const send = async (t) => { t = t.trim(); if (!t || b.disabled) return; i.value = ''; b.disabled = true; document.querySelector('.ideas')?.remove(); add('you', t); turns.push({ role: 'user', content: t }); const a = add('prof', 'Je réfléchis…'); stage.setAct('think'); voice.stop(); if (!ai.sample) { const r = reponseCours(t, c); turns.push({ role: 'assistant', content: r }); a.textContent = r; say(r, 'explain'); b.disabled = false; return; } try { const refs = findCourses(t, bank, c, me().cls); const r = await ai.chat(turns, { ...about(c), refs, sommaire: sommaire() }, c, (x) => { a.textContent = x; $('panel').scrollTop = 1e6; }, undefined); turns.push({ role: 'assistant', content: r }); a.textContent = r; const lien = refs[0]; if (lien && lien !== c) a.after(h('button', { cls: 'lien', on: () => chapter(lien) }, `Ouvrir le chapitre « ${lien.t} »`)); if (a.isConnected) say(r, 'explain'); } catch (e) { turns.pop(); a.textContent = e?.code === 'rate_limited' ? 'Trop de questions d’un coup. Réessaie dans une minute.' : 'Je n’arrive pas à répondre pour l’instant. Réessaie.'; } b.disabled = false; };
   const f = h('form', { cls: 'ask' }, i, m, micro(i, () => send(i.value)), b); f.onsubmit = (e) => { e.preventDefault(); send(i.value); }; const ideas = c ? ['Explique-moi avec un exemple', 'À quoi ça sert dans la vie ?', 'Donne-moi un exercice'] : ['Fais-moi un planning de révision', 'Par quoi je commence ?', 'Donne-moi une astuce pour mémoriser'];
-  show([h('h1', {}, `Parle à ${teacherName()}`), ai.sample ? null : notice('L’IA n’est pas disponible pour l’instant. Je te réponds avec le résumé de mes cours.'), log, !turns.length ? h('div', { cls: 'ideas' }, (ai.sample ? ideas : c ? ['Explique-moi ce chapitre'] : ['C’est quoi une dérivée ?', 'La photosynthèse', 'La Première Guerre mondiale']).map((t) => h('button', { on: (e) => { e.currentTarget.parentNode.remove(); send(t); } }, t))) : null, ai.sample ? f : null], { nav: 'chat', onBack: c ? () => chapter(c) : null, title: c?.t }); turns.forEach((t) => add(t.role === 'user' ? 'you' : 'prof', t.content));
+  show([h('h1', {}, `Parle à ${teacherName()}`), ai.sample ? null : notice('L’IA n’est pas disponible pour l’instant. Je te réponds avec le résumé de mes cours.'), log, !turns.length ? h('div', { cls: 'ideas' }, (ai.sample ? ideas : c ? ['Explique-moi ce chapitre'] : ['C’est quoi une dérivée ?', 'La photosynthèse', 'La Première Guerre mondiale']).map((t) => h('button', { on: (e) => { e.currentTarget.parentNode.remove(); send(t); } }, t))) : null, f], { nav: 'chat', onBack: c ? () => chapter(c) : null, title: c?.t }); turns.forEach((t) => add(t.role === 'user' ? 'you' : 'prof', t.content));
   if (mic) { m.hidden = false; let live = false; const base = { t: '' }; mic.onState?.(({ state }) => { live = state === 'listening'; m.textContent = live ? 'J’écoute…' : 'Parler'; m.setAttribute('aria-pressed', live ? 'true' : 'false'); }); mic.onPartial?.(({ text }) => { i.value = `${base.t} ${text}`.trim(); }); mic.onFinal?.(({ text }) => { base.t = `${base.t} ${text}`.trim(); i.value = base.t; }); m.onclick = () => { if (live) { mic.stop().then(() => { send(i.value); base.t = ''; }).catch(() => {}); } else { voice.stop(); base.t = ''; mic.start().catch((e) => { if (e?.code === 'not_granted') m.hidden = true; }); } }; }
 }
 

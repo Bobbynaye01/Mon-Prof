@@ -31,6 +31,8 @@ from num2words import num2words
 RACINE = Path(__file__).resolve().parents[2]
 SORTIE = RACINE / "public" / "voix"
 PORT = 5174
+ETATS = Path(os.environ.get("ETATS", RACINE / "voix-serveur" / "etats"))
+ETATS_PRETS = "ETATS" in os.environ
 # Estelle est la seule voix d'origine française. Les autres peuvent garder un léger accent.
 VOIX = {"estelle": "f", "marius": "m", "jean": "m", "javert": "m", "giovanni": "m", "rafael": "m", "charles": "m", "lola": "f", "cosette": "f", "fantine": "f"}
 ESSAI = ["estelle", "marius", "jean", "javert", "giovanni", "rafael", "lola"]
@@ -100,7 +102,7 @@ class Moteur:
         from pocket_tts import TTSModel
 
         print("Chargement du modèle français (téléchargé la première fois)…", flush=True)
-        self.modele = TTSModel.load_model(language="french_24l")
+        self.modele = TTSModel.load_model(language=os.environ.get("MODELE", "french_24l"))
         self.etats = {}
         self.verrou = threading.Lock()
 
@@ -108,7 +110,8 @@ class Moteur:
         """Son mono, rogné et au bon volume. Recommence si la durée est absurde (mot sauté ou répété)."""
         with self.verrou:
             if voix not in self.etats:
-                self.etats[voix] = self.modele.get_state_for_audio_prompt(voix)
+                pret = ETATS / f"{noms_par_source().get(voix, voix)}.safetensors"
+                self.etats[voix] = self.modele.get_state_for_audio_prompt(str(pret) if ETATS_PRETS and pret.exists() else voix)
             texte = prononcer(texte)
             hz = self.modele.sample_rate
             attendu = len(texte) / 15
@@ -140,6 +143,22 @@ def mp3(son, hz):
 
 def charger_liste():
     return json.loads(LISTE.read_text("utf8")) if LISTE.exists() else {}
+
+
+def noms_par_source():
+    return {v["source"]: n for n, v in charger_liste().items()}
+
+
+def exporter(args):
+    """Prépare les voix pour le serveur en ligne : il n'a alors besoin ni de jeton ni des enregistrements."""
+    from pocket_tts import export_model_state
+
+    moteur = Moteur()
+    ETATS.mkdir(parents=True, exist_ok=True)
+    for v in args.voix or RETENUES:
+        d, source = identite(v)
+        export_model_state(moteur.modele.get_state_for_audio_prompt(source), ETATS / f"{d}.safetensors")
+        print(f"{d} : prête pour le serveur", flush=True)
 
 
 def hauteur(son, hz):
@@ -241,7 +260,7 @@ def parts_par_voix(nb):
 
 
 def enregistrer(args):
-    voix = [identite(v) for v in args.voix or ["estelle"]]
+    voix = [identite(v) for v in args.voix or RETENUES]
     if not args.suite:
         subprocess.run(["node", "outils/phrases.js"], cwd=RACINE, check=True)
     parts = 1 if args.suite or args.limite else parts_par_voix(len(voix))
@@ -326,7 +345,7 @@ def essai(args, moteur=None):
 
 
 def servir(args):
-    voix = dict(identite(v) for v in args.voix or ["estelle"])
+    voix = dict(identite(v) for v in args.voix or RETENUES)
     moteur = Moteur()
     cache = {}
 
@@ -334,7 +353,9 @@ def servir(args):
         def envoyer(self, code, type_, corps):
             self.send_response(code)
             origine = self.headers.get("Origin", "")
-            if re.fullmatch(r"http://(localhost|127\.0\.0\.1)(:\d+)?", origine) or origine in os.environ.get("ORIGINES", "").split(","):
+            if "HOTE" in os.environ:  # serveur public : lecture seule, aucune donnée privée
+                self.send_header("Access-Control-Allow-Origin", "*")
+            elif re.fullmatch(r"http://(localhost|127\.0\.0\.1)(:\d+)?", origine):
                 self.send_header("Access-Control-Allow-Origin", origine)
             self.send_header("Content-Type", type_)
             self.send_header("Content-Length", str(len(corps)))
@@ -374,7 +395,7 @@ def servir(args):
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("commande", choices=["essai", "francais", "enregistrer", "servir"])
+    a.add_argument("commande", choices=["essai", "francais", "enregistrer", "servir", "exporter"])
     a.add_argument("voix", nargs="*")
     a.add_argument("--modeles", action="store_true")
     a.add_argument("--toutes", action="store_true", help="avec francais : essaie tous les lecteurs")
@@ -384,4 +405,4 @@ if __name__ == "__main__":
     a.add_argument("--suite", action="store_true", help=argparse.SUPPRESS)
     a.add_argument("--port", type=int, default=PORT, help=argparse.SUPPRESS)
     args = a.parse_args()
-    {"essai": essai, "francais": francais, "enregistrer": enregistrer, "servir": servir}[args.commande](args)
+    {"essai": essai, "francais": francais, "enregistrer": enregistrer, "servir": servir, "exporter": exporter}[args.commande](args)

@@ -109,7 +109,7 @@ export class AI {
     } catch (e) { throw this.fail(e); }
   }
   async chat(turns, me, ch, onText, signal) {
-    const intro = `${RULES}\nTu es ${me.teacher}, le professeur particulier de ${me.name} (classe de ${me.cls}). Ta réponse sera lue à voix haute : 2 à 5 phrases, chaleureuses et claires, sans liste ni symbole Markdown. Explique avec un exemple concret. Si on te demande de faire un devoir noté, guide par étapes au lieu de donner la réponse brute. Exactitude avant tout : refais les calculs avant de répondre, n'invente ni date, ni chiffre, ni citation, et dis clairement quand tu n'es pas sûr.${ch ? `\nChapitre ouvert : ${ch.t} (${ch.m}, ${ch.n}). Cours : ${ch.c}` : ''}\n${me.summary}`;
+    const intro = `${RULES}\nTu es ${me.teacher}, le professeur particulier de ${me.name} (classe de ${me.cls}). Ta réponse sera lue à voix haute : 2 à 5 phrases, chaleureuses et claires, sans liste ni symbole Markdown. Explique avec un exemple concret. Si on te demande de faire un devoir noté, guide par étapes au lieu de donner la réponse brute. Exactitude avant tout : refais les calculs avant de répondre, n'invente ni date, ni chiffre, ni citation, et dis clairement quand tu n'es pas sûr.${ch ? `\nChapitre ouvert : ${ch.t} (${ch.m}, ${ch.n}). Cours : ${ch.c}` : ''}${me.refs?.length ? `\nExtraits relus de nos cours, à utiliser en priorité s'ils répondent à la question :\n${me.refs.map((x) => `- ${x.t} (${x.m}, ${x.n}) : ${x.c}`).join('\n')}` : ''}\nTu fais partie de l'application « Mon prof en 3D ». L'élève peut y suivre des leçons animées, faire un QCM sur chaque chapitre, voir son niveau dans Progrès et te poser une question en pleine leçon. Quand c'est utile, conseille-lui une leçon ou un QCM précis parmi les chapitres de sa classe, sans en inventer :\n${me.sommaire || ''}\n${me.summary}`;
     try { const r = await this.sample([{ role: 'user', content: intro }, ...turns.slice(-12)], { onText: ({ text }) => onText(text), signal, cache: false }); return r.text; } catch (e) { throw this.fail(e); }
   }
   // Une question posée en pleine leçon : la réponse est dite et écrite au tableau.
@@ -158,5 +158,8 @@ export function findCourse(question, bank, ch, cls) {
   const Q = [...new Set(mots(question))]; if (!Q.length) return ch || null; let best = null;
   for (const c of bank) { const T = mots(c.t); const C = mots(c.c); let n = 0; for (const x of Q) n += T.includes(x) ? 4 : C.includes(x) ? 1.5 : 0; if (n && c === ch) n += 2; if (n && cls && c.n.startsWith(cls)) n += 0.5; if (n > (best?.n || 0)) best = { c, n }; }
   return best && best.n >= 3 ? best.c : ch || null;
+}
+export function findCourses(question, bank, ch, cls, n = 3) {
+  const out = []; let reste = bank; while (out.length < n) { const c = findCourse(question, reste, null, cls); if (!c) break; out.push(c); reste = reste.filter((x) => x !== c); } return out;
 }
 export function plainQuiz(ch, bank) { return [ch, ...mix(bank.filter((c) => c !== ch && c.m === ch.m && c.n === ch.n)).slice(0, 4)].map(bankQuiz); }

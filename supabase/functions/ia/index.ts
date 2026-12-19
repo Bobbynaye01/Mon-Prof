@@ -11,7 +11,7 @@ const REGLE = 'Tu travailles uniquement pour une application de révision destin
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
-  const cle = Deno.env.get('IA_CLE');
+  const cle = (Deno.env.get('IA_CLE') ?? Deno.env.get('GROQ_API_KEY') ?? '').trim();
   if (req.method === 'GET') return dire(200, { pret: !!cle });
   if (req.method !== 'POST') return dire(405, { code: 'methode' });
   if (!cle) return dire(503, { code: 'non_configure' });
@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
 
   let dernier = 502;
   for (const model of MODELES) {
-    const r = await fetch(URL_IA, { method: 'POST', headers: { Authorization: `Bearer ${cle}`, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(60000), body: JSON.stringify({ model, messages: [{ role: 'system', content: REGLE }, ...messages], temperature: 0.4, max_tokens: 4000 }) }).catch((e) => { console.error(model, String(e)); return null; });
+    const r = await fetch(URL_IA, { method: 'POST', headers: { Authorization: `Bearer ${cle}`, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(60000), body: JSON.stringify({ model, messages: [{ role: 'system', content: REGLE }, ...messages], temperature: 0.4, max_tokens: 3000, ...(model.includes('gpt-oss') ? { reasoning_effort: 'low' } : {}) }) }).catch((e) => { console.error(model, String(e)); return null; });
     if (r?.ok) { const j = await r.json(); const texte = j?.choices?.[0]?.message?.content; if (texte) return dire(200, { texte }); } else if (r) { dernier = r.status; console.error(model, r.status, (await r.text()).slice(0, 300)); }
   }
   return dire(dernier === 429 ? 429 : 502, { code: dernier === 429 ? 'rate_limited' : 'modele' });

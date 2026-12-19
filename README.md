@@ -20,7 +20,7 @@ En local, l'IA et la voix de Claude ne sont pas disponibles. L'application utili
 - **Comptes** : Supabase, projet `mon-prof-3d` (`gztgxcocdtacxdadfpxz`). Identifiant et mot de passe, sans adresse e-mail. Le bouton Google (ou Apple) apparaît tout seul quand le fournisseur est activé dans Supabase, Authentication, Sign In / Providers. Adresse de retour à déclarer chez Google : `https://gztgxcocdtacxdadfpxz.supabase.co/auth/v1/callback`. Ajouter l'adresse du site dans Authentication, URL Configuration. Apple demande un compte développeur payant.
 - **IA** : la fonction `supabase/functions/ia` garde la clé. Dans Supabase, Edge Functions, Secrets, ajouter `IA_CLE` (clé gratuite de console.groq.com). Autre fournisseur compatible OpenAI : `IA_URL` et `IA_MODELES`. Vérifier que ses conditions acceptent un public mineur (celles de Gemini l'excluent). Sans clé, le prof répond avec les cours relus.
 - **Mise en ligne** : `npm run deployer` envoie le projet sur GitHub, et Vercel met le site à jour tout seul.
-- **Voix des réponses de l'IA en ligne** : dossier `voix-serveur/` pour un Space Hugging Face, puis son adresse dans `src/config.js` (`SERVEUR_VOIX`). Pas encore essayé.
+- **Voix des réponses de l'IA en ligne** : `npm run voix:enligne` crée un Space Hugging Face gratuit avec Estelle et Victor, puis relie le site. Pas encore essayé en vrai. Sur le PC, `npm run voix` suffit.
 - **PWA** : `public/manifest.webmanifest`, `public/sw.js`, `src/pwa.js`. Installable, et cours disponibles sans Internet après téléchargement dans Réglages. Inactif sur localhost:5173.
 
 ## Commandes

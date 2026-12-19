@@ -7,3 +7,4 @@ public/app.js.map
 .env*
 .venv-voix/
 __pycache__/
+voix-serveur/etats/
