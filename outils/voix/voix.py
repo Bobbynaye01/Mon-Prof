@@ -4,6 +4,7 @@
   npm run voix:francais                       lecteurs français, hommes et femmes (demande un compte Hugging Face gratuit)
   npm run voix:enregistrer                     enregistre toutes les phrases dans public/voix/
        --modeles                              seulement les trois leçons écrites à la main (le plus urgent)
+       --anglais                              la version anglaise (alba et george)
   npm run voix                                serveur local : le prof peut dire n'importe quelle phrase
 
 Une voix est un nom de la liste VOIX, ou un fichier .wav (voir README).
@@ -38,6 +39,11 @@ VOIX = {"estelle": "f", "marius": "m", "jean": "m", "javert": "m", "giovanni": "
 ESSAI = ["estelle", "marius", "jean", "javert", "giovanni", "rafael", "lola"]
 # Les deux voix de l'application, choisies par l'utilisateur : profs femmes, profs hommes.
 RETENUES = ["estelle", "victor"]
+# La version anglaise : voix d'origine anglaise livrées avec le modèle. À écouter avec npm run voix:essai -- --anglais
+RETENUES_EN = ["alba", "george"]
+VOIX_EN = {"alba": "f", "anna": "f", "eve": "f", "jane": "f", "mary": "f", "vera": "f", "caro_davy": "f", "george": "m", "charles": "m", "michael": "m", "paul": "m", "stuart_bell": "m", "peter_yearsley": "m"}
+ESSAI_EN = ["alba", "anna", "eve", "jane", "george", "charles", "michael", "stuart_bell"]
+PHRASE_ESSAI_EN = ("Hi! Just one question today: how far from the wall will the ball hit the ground?", "Watch its path. It rises a little, then it comes back down. This curve is called a parabola.")
 # Lecteurs français publiés par Kyutai (kyutai/tts-voices) : enregistrements de Kyutai (CC0) et CML-TTS (CC BY 4.0).
 LISTE = Path(__file__).with_name("voix-francaises.json")
 PRENOMS = {"m": "hugo louis victor adrien simon gabriel jules antoine marc nicolas bastien remi theo martin olivier".split(),
@@ -59,6 +65,36 @@ def nombre(m):
         reste = decimales.lstrip("0")
         dit += " virgule " + " ".join(["zéro"] * zeros + ([num2words(int(reste), lang="fr")] if reste else []))
     return dit
+
+
+def prononcer_en(t):
+    """Le même travail pour l'anglais."""
+    t = t.replace("’", "'").replace("\u202f", " ").replace("\u00a0", " ")
+    t = re.sub(r"(?<=\d),(?=\d{3}\b)", "", t)
+    t = re.sub(r"(?<![\d,.])(\d{4})-(\d{4})\b", r"\1 to \2", t)
+    t = re.sub(r"(?<![\d,.])1[01]*1[01]*(?![\d,])(?= (in base|equals 8))|(?<![\d,.])1010(?![\d,])", lambda m: " ".join(m.group(0)), t)
+    t = re.sub(r"\b(\d{1,2})(st|nd|rd|th)\b", lambda m: num2words(int(m.group(1)), to="ordinal"), t)
+    t = re.sub(r"\b(\d{1,2})(?= (January|February|March|April|May|June|July|August|September|October|November|December)\b)", lambda m: "the " + num2words(int(m.group(1)), to="ordinal") + " of", t)
+    unites = {"m": "metres", "cm": "centimetres", "km": "kilometres", "g": "grams", "kg": "kilograms", "L": "litres", "s": "seconds", "h": "hours", "W": "watts", "kWh": "kilowatt hours", "V": "volts", "A": "amps", "Hz": "hertz", "kHz": "kilohertz", "J": "joules", "N": "newtons", "mF": "millifarads"}
+    t = re.sub(r"(?<=\d )(" + "|".join(sorted(unites, key=len, reverse=True)) + r")\b(?! ?(\d|equals|\(|'))", lambda m: unites[m.group(1)], t)
+    t = re.sub(r"\b1 (" + "|".join(u[:-1] for u in unites.values() if u.endswith("s")) + r"|degree|euro|bar)s\b", r"1 \1", t)
+    t = t.replace(" plus by", " plus b y").replace(" plus at", " plus a t")
+    t = re.sub(r"\b([uvfgxy])'([uvegxy])\b", r"\1 prime \2", t).replace("+", " plus ").replace("==", " equals ")
+    t = re.sub(r"…(?=\s+\S)", ",", t)
+    t = re.sub(r"\b([A-Z])_([A-Z])\(", r"\1 given \2 (", t)
+    t = re.sub(r"\b([a-zA-Z]|[a-zA-Z] prime|exp|cos|sin|ln|tan) ?\(", r"\1 of (", t)
+    t = re.sub(r"(?<=\d)(?=[^\W\d_])", " ", t)
+    t = re.sub(r"(?<=[A-Za-z])(?=\d)", " ", t)
+    t = re.sub(r"\b([a-z]{2,3})\b(?!')", lambda m: " ".join(m.group(1)) if m.group(1) in PRODUITS - {"at", "by"} else m.group(0), t)
+    # Années : nineteen fourteen, et non one thousand nine hundred fourteen.
+    t = re.sub(r"(?<![\d.])(1[0-9]\d\d|20[0-4]\d)(?![\d.]?\d)(?! ?(ohms|watts|joules|grams|nautical|seconds|kilowatt|times|over|plus|minus|bytes))", lambda m: num2words(int(m.group(1)), to="year"), t)
+    t = re.sub(r"\d+(\.\d+)?", lambda m: num2words(float(m.group(0)) if "." in m.group(0) else int(m.group(0))), t)
+    for a, b in (("exp", "exponential"), ("cos", "cosine"), ("sin", "sine"), ("ln", "natural log"), ("km", "kilometres")):
+        t = re.sub(rf"\b{a}\b", b, t)
+    t = re.sub(r"\ba\b(?=(,| and b\b| and c\b| is (minus|one|two|not|negative|positive)\b| equals| times| x\b| squared| plus| minus| over| sine| cosine))", "A", t)  # la lettre, pas l'article
+    t = re.sub(r"[()\[\]]", " ", t).replace("…", ".").replace("/", " over ").replace("_", " ")
+    t = re.sub(r"\s+([.,;:!?])", r"\1", re.sub(r"\s+", " ", t)).strip(" ,;:")
+    return t if t[-1:] in ".!?" else t + "."
 
 
 def prononcer(t):
@@ -98,11 +134,12 @@ def prononcer(t):
 
 # ---- Le moteur -----------------------------------------------------------------
 class Moteur:
-    def __init__(self):
+    def __init__(self, langue="fr"):
         from pocket_tts import TTSModel
 
-        print("Chargement du modèle français (téléchargé la première fois)…", flush=True)
-        self.modele = TTSModel.load_model(language=os.environ.get("MODELE", "french_24l"))
+        self.langue = langue
+        print(f"Chargement du modèle {'anglais' if langue == 'en' else 'français'} (téléchargé la première fois)…", flush=True)
+        self.modele = TTSModel.load_model(language="english" if langue == "en" else os.environ.get("MODELE", "french_24l"))
         self.etats = {}
         self.verrou = threading.Lock()
 
@@ -112,7 +149,7 @@ class Moteur:
             if voix not in self.etats:
                 pret = ETATS / f"{noms_par_source().get(voix, voix)}.safetensors"
                 self.etats[voix] = self.modele.get_state_for_audio_prompt(str(pret) if ETATS_PRETS and pret.exists() else voix)
-            texte = prononcer(texte)
+            texte = (prononcer_en if self.langue == "en" else prononcer)(texte)
             hz = self.modele.sample_rate
             attendu = len(texte) / 15
             mieux = None
@@ -226,13 +263,17 @@ def identite(voix):
     voix = voix.lower()
     if voix in liste:
         return voix, liste[voix]["source"]
-    if voix not in VOIX:
-        sys.exit(f"Voix inconnue : {voix}. Choix : {', '.join([*VOIX, *liste])}")
+    if voix not in VOIX and voix not in VOIX_EN:
+        sys.exit(f"Voix inconnue : {voix}. Choix : {', '.join([*VOIX, *liste, *VOIX_EN])}")
     return voix, voix
 
 
+def langue_de(nom):
+    return "en" if nom in VOIX_EN and nom not in charger_liste() else "fr"
+
+
 def genre_de(nom):
-    return VOIX.get(nom) or charger_liste().get(nom, {}).get("genre")
+    return VOIX.get(nom) or VOIX_EN.get(nom) or charger_liste().get(nom, {}).get("genre")
 
 
 def ecrire_index(genre):
@@ -242,9 +283,9 @@ def ecrire_index(genre):
     liste = []
     for d in sorted(p for p in SORTIE.iterdir() if p.is_dir()):
         cles = sorted(f.stem for f in d.glob("*.mp3"))
-        if cles and (d.name in RETENUES or genre):
+        if cles and (d.name in RETENUES + RETENUES_EN or genre):
             g = genre_de(d.name) or genre or anciens.get(d.name, {}).get("genre", "f")
-            liste.append({"id": d.name, "nom": d.name.replace("-", " ").capitalize(), "genre": g, "phrases": cles})
+            liste.append({"id": d.name, "nom": d.name.replace("-", " ").replace("_", " ").title(), "genre": g, "langue": langue_de(d.name), "phrases": cles})
     tmp = SORTIE / f"index.{os.getpid()}.tmp"
     tmp.write_text(json.dumps({"voix": liste}, ensure_ascii=False), "utf8")
     os.replace(tmp, SORTIE / "index.json")
@@ -260,14 +301,18 @@ def parts_par_voix(nb):
 
 
 def enregistrer(args):
-    voix = [identite(v) for v in args.voix or RETENUES]
+    choix = args.voix or (RETENUES_EN if args.anglais else RETENUES)
+    voix = [identite(v) for v in choix]
+    if {langue_de(d) for d, _ in voix} != {"en" if args.anglais else "fr"}:
+        sys.exit("Voix anglaises avec --anglais, voix françaises sans.")
+    suite = ["--anglais"] if args.anglais else []
     if not args.suite:
-        subprocess.run(["node", "outils/phrases.js"], cwd=RACINE, check=True)
+        subprocess.run(["node", "outils/phrases.js", *suite], cwd=RACINE, check=True)
     parts = 1 if args.suite or args.limite else parts_par_voix(len(voix))
     if len(voix) * parts > 1:
         SORTIE.mkdir(parents=True, exist_ok=True)
-        options = [o for o, v in (("--modeles", args.modeles),) if v] + (["--limite", str(args.limite)] if args.limite else []) + (["--genre", args.genre] if args.genre else [])
-        enfants = [subprocess.Popen([sys.executable, __file__, "enregistrer", v, "--suite", "--part", f"{k}/{parts}", *options], cwd=RACINE) for v in args.voix or RETENUES for k in range(parts)]
+        options = [o for o, v in (("--modeles", args.modeles), ("--anglais", args.anglais)) if v] + (["--limite", str(args.limite)] if args.limite else []) + (["--genre", args.genre] if args.genre else [])
+        enfants = [subprocess.Popen([sys.executable, __file__, "enregistrer", v, "--suite", "--part", f"{k}/{parts}", *options], cwd=RACINE) for v in choix for k in range(parts)]
         print(f"{len(enfants)} enregistrements en parallèle. Ctrl+C pour arrêter, la même commande reprend.", flush=True)
         try:
             codes = [e.wait() for e in enfants]
@@ -278,7 +323,7 @@ def enregistrer(args):
         ecrire_index(args.genre)
         print("\nTerminé. Recharge l'application.")
         return
-    phrases = json.loads((RACINE / ".tmp" / "phrases.json").read_text("utf8"))
+    phrases = json.loads((RACINE / ".tmp" / ("phrases.en.json" if args.anglais else "phrases.json")).read_text("utf8"))
     if args.modeles:
         phrases = [p for p in phrases if p["groupe"] == "modeles"]
     if args.limite:
@@ -290,7 +335,7 @@ def enregistrer(args):
     reste = [(d, s, p) for groupe in (True, False) for d, s in voix for p in phrases if (p["groupe"] == "modeles") == groupe and not (SORTIE / d / f"{p['cle']}.mp3").exists()]
     for d, _ in voix:
         (SORTIE / d).mkdir(parents=True, exist_ok=True)
-    moteur = Moteur() if reste else None
+    moteur = Moteur("en" if args.anglais else "fr") if reste else None
     debut = time.time()
     fait = 0
     rates = 0
@@ -323,13 +368,13 @@ def enregistrer(args):
 def essai(args, moteur=None):
     dossier = RACINE / ".tmp" / "essai-voix"
     dossier.mkdir(parents=True, exist_ok=True)
-    moteur = moteur or Moteur()
+    moteur = moteur or Moteur("en" if args.anglais else "fr")
     lignes = {"f": [], "m": []}
-    for v in args.voix or ESSAI:
+    for v in args.voix or (ESSAI_EN if args.anglais else ESSAI):
         d, source = identite(v)
         t = time.time()
         try:
-            sons = [moteur.dire(source, x) for x in PHRASE_ESSAI]
+            sons = [moteur.dire(source, x) for x in (PHRASE_ESSAI_EN if args.anglais else PHRASE_ESSAI)]
         except (RuntimeError, ValueError) as e:
             print(f"{d} : raté ({str(e)[:300]})")
             continue
@@ -345,8 +390,8 @@ def essai(args, moteur=None):
 
 
 def servir(args):
-    voix = dict(identite(v) for v in args.voix or RETENUES)
-    moteur = Moteur()
+    voix = dict(identite(v) for v in args.voix or RETENUES + RETENUES_EN)
+    moteurs = {l: Moteur(l) for l in sorted({langue_de(d) for d in voix}, reverse=True)}
     cache = {}
 
     class Reponse(BaseHTTPRequestHandler):
@@ -367,7 +412,7 @@ def servir(args):
             q = {k: v[0] for k, v in parse_qs(u.query).items()}
             try:
                 if u.path == "/voix":
-                    return self.envoyer(200, "application/json", json.dumps({"voix": [{"id": d, "nom": d.replace("-", " ").capitalize(), "genre": genre_de(d) or args.genre or "f"} for d in voix]}).encode())
+                    return self.envoyer(200, "application/json", json.dumps({"voix": [{"id": d, "nom": d.replace("-", " ").replace("_", " ").title(), "genre": genre_de(d) or args.genre or "f", "langue": langue_de(d)} for d in voix]}).encode())
                 texte = q.get("texte", "").strip()[:600]
                 if u.path != "/dire" or q.get("voix") not in voix or not texte:
                     return self.envoyer(404, "text/plain", b"")
@@ -375,7 +420,7 @@ def servir(args):
                 if cle not in cache:
                     if len(cache) > 400:
                         cache.clear()
-                    cache[cle] = mp3(*moteur.dire(voix[q["voix"]], texte))
+                    cache[cle] = mp3(*moteurs[langue_de(q["voix"])].dire(voix[q["voix"]], texte))
                 return self.envoyer(200, "audio/mpeg", cache[cle])
             except (BrokenPipeError, ConnectionResetError):
                 return None
@@ -395,9 +440,10 @@ def servir(args):
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("commande", choices=["essai", "francais", "enregistrer", "servir", "exporter"])
+    a.add_argument("commande", choices=["essai", "francais", "enregistrer", "servir", "exporter", "index"])
     a.add_argument("voix", nargs="*")
     a.add_argument("--modeles", action="store_true")
+    a.add_argument("--anglais", action="store_true", help="la version anglaise")
     a.add_argument("--toutes", action="store_true", help="avec francais : essaie tous les lecteurs")
     a.add_argument("--genre", choices=["f", "m"], help="pour une voix venant d'un fichier")
     a.add_argument("--limite", type=int, help=argparse.SUPPRESS)
@@ -405,4 +451,4 @@ if __name__ == "__main__":
     a.add_argument("--suite", action="store_true", help=argparse.SUPPRESS)
     a.add_argument("--port", type=int, default=PORT, help=argparse.SUPPRESS)
     args = a.parse_args()
-    {"essai": essai, "francais": francais, "enregistrer": enregistrer, "servir": servir, "exporter": exporter}[args.commande](args)
+    {"essai": essai, "francais": francais, "enregistrer": enregistrer, "servir": servir, "exporter": exporter, "index": lambda a: SORTIE.is_dir() and ecrire_index(a.genre)}[args.commande](args)

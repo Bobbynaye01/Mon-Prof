@@ -1,0 +1,45 @@
+{
+  "id": "./",
+  "name": "Mon Prof, your 3D teacher",
+  "short_name": "Mon Prof",
+  "lang": "en",
+  "dir": "ltr",
+  "description": "An animated 3D teacher who explains the whole high-school curriculum, asks questions and tracks your level.",
+  "start_url": "./?lang=en",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#a9dcfa",
+  "theme_color": "#1b2340",
+  "categories": [
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "icones/icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icones/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icones/icone-masque-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ask a question",
+      "url": "./?ouvrir=chat"
+    },
+    {
+      "name": "My progress",
+      "url": "./?ouvrir=stats"
+    }
+  ]
+}

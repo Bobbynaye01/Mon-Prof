@@ -3,14 +3,16 @@ import * as THREE from 'three';
 import { makeSky, makeLandscape, makeClouds, makePlane, Confetti, toon } from './world.js';
 import { Board, BW, BH } from './board.js';
 import { PROPS } from './props.js';
+import { makeRoom } from './chambre.js';
 
 const ENV = {
   campus: { top: 0x2fa8ec, low: 0xd4f4ff, ground: 0x7ed36b }, desert: { top: 0x58b7e8, low: 0xffe3ae, ground: 0xf0c274, trees: false },
   sea: { top: 0x1f8fe0, low: 0xc9f3ff, ground: 0x2f9be8, trees: false }, night: { top: 0x1a1f55, low: 0x5a4d9c, ground: 0x2c5a4c, stars: 0.8 },
   space: { top: 0x0a0d33, low: 0x3a2a80, ground: 0x4a4570, stars: 1, trees: false, clouds: false }, lab: { top: 0xbfe3f5, low: 0xffffff, ground: 0xcfd8e8, trees: false, clouds: false },
+  chambre: { top: 0x0d1a33, low: 0x22315e, ground: 0x22315e, trees: false, clouds: false, room: true },
   past: { top: 0xc99f62, low: 0xf7e3bd, ground: 0xb9a36a }, storm: { top: 0x47516b, low: 0xa9b0bf, ground: 0x66785a }, sunset: { top: 0x5b62c4, low: 0xffb98a, ground: 0x6fae5f },
 };
-export const ENV_NAMES = Object.keys(ENV);
+export const ENV_NAMES = Object.keys(ENV).filter((n) => !ENV[n].room); // la chambre reste à l'écran de bienvenue
 export const ACTS = ['wave', 'explain', 'point', 'think', 'cheer', 'jump', 'run', 'spin', 'shock', 'sad', 'fly', 'show'];
 const POSE = { wave: 'wave', explain: 'explain', point: 'board', think: 'think', cheer: 'cheer', jump: 'cheer', run: 'idle', spin: 'explain', shock: 'shock', sad: 'sad', show: 'show', idle: 'idle' };
 const MOOD = { cheer: { happy: 1 }, jump: { happy: 1 }, shock: { oh: 0.6 }, sad: { sad: 0.7 }, think: {}, spin: { happy: 1 } };
@@ -29,7 +31,8 @@ export class Stage {
     const frame = new THREE.Mesh(new THREE.BoxGeometry(3.42, 2.47, 0.1), toon(0xb9773f)); const line = new THREE.Mesh(new THREE.BoxGeometry(3.5, 2.55, 0.06), toon(0x1b2340)); line.position.z = -0.03;
     this.legs = [-1.3, 1.3].map((x) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1, 0.1), toon(0x8a5633)); l.position.x = x; return l; });
     this.bg.add(line, frame, face, ...this.legs); this.plane = makePlane(); this.plane.scale.setScalar(0.37); this.plane.visible = false;
-    s.add(sun, new THREE.HemisphereLight(0xffffff, 0xbfe8c8, 1.5), this.sky, this.land, this.clouds, rim, deck, this.bg, this.plane, this.confetti.m);
+    this.sun = sun; this.hemi = new THREE.HemisphereLight(0xffffff, 0xbfe8c8, 1.5); this.room = makeRoom(); this.room.visible = false; this.deck = [rim, deck];
+    s.add(this.room, sun, this.hemi, this.sky, this.land, this.clouds, rim, deck, this.bg, this.plane, this.confetti.m);
     this.holder = new THREE.Group(); s.add(this.holder); this.prop = null; this.gone = []; this.mode = 'home'; this.act = 'idle'; this.actT = 0; this.t = 0; this.cam = new THREE.Vector3(0, 1.4, 4); this.aim = new THREE.Vector3(0, 1.2, 0); this.col = { top: new THREE.Color(), low: new THREE.Color(), ground: new THREE.Color() }; this.setEnv('campus'); this.snap = true;
   }
   setTeacher(t) { if (this.teacher) this.scene.remove(this.teacher.root); this.teacher = t; this.scene.add(t.root); t.root.scale.setScalar(1); t.sit = 0; t.turn = 0; t.run = 0; t.root.position.set(0, 0, 0); t.root.updateMatrixWorld(true); t.tall ||= t.vrm.humanoid.getNormalizedBoneNode('head').getWorldPosition(new THREE.Vector3()).y; }
@@ -65,10 +68,11 @@ export class Stage {
       }
     }
     const U = this.sky.userData; const e = 1 - Math.exp(-dt * 3); U.top.value.lerp(this.col.top, e); U.low.value.lerp(this.col.low, e); U.space.value = damp(U.space.value, this.env.stars || 0, 3, dt); this.ground.material.color.lerp(this.col.ground, e); this.scene.fog.color.copy(U.low.value); if (this.env.stars) this.scene.fog.color.lerp(new THREE.Color(0x3b2f80), U.space.value * 0.6);
+    const room = !!this.env.room; this.room.visible = room; this.land.visible = !room; this.deck.forEach((d) => { d.visible = !room; }); this.sun.intensity = room ? 1.1 : 2.6; this.hemi.intensity = room ? 0.85 : 1.5; if (room) this.room.userData.globe.rotation.y += dt * 0.3;
     this.land.children.slice(16).forEach((o) => { o.visible = this.env.trees !== false; }); this.clouds.visible = this.env.clouds !== false; this.clouds.position.x = Math.sin(this.t * 0.03) * 8; this.confetti.update(dt);
 
     const cam = new THREE.Vector3(); const aim = new THREE.Vector3(); const tan = Math.tan(this.camera.fov * Math.PI / 360);
-    if (lesson) { const w = tall ? 3.75 : 7.7; const vis = Math.max(tall ? 6.6 : 4.7, w / aspect); const top = tall ? 4.95 : 3.62; const y = top - vis / 2; const x = tall ? 0 : 0.3; cam.set(x + Math.sin(this.t * 0.25) * 0.12, y + 0.35, vis / 2 / tan); aim.set(x, y, 0); } else if (this.mode === 'pick') { const vis = Math.max(2.15, 1.5 / aspect); cam.set(0, 1.05, vis / 2 / tan); aim.set(0, 0.93, 0); } else { const vis = Math.max(1.2, 1.2 / aspect); const y = (T?.tall || 1.45) - 0.22; cam.set(0.15, y + 0.12, vis / 2 / tan); aim.set(0, y, 0); }
+    if (lesson) { const w = tall ? 3.75 : 7.7; const vis = Math.max(tall ? 6.6 : 4.7, w / aspect); const top = tall ? 4.95 : 3.62; const y = top - vis / 2; const x = tall ? 0 : 0.3; cam.set(x + Math.sin(this.t * 0.25) * 0.12, y + 0.35, vis / 2 / tan); aim.set(x, y, 0); } else if (this.mode === 'pick') { const vis = Math.max(2.15, 1.5 / aspect); cam.set(0, 1.05, vis / 2 / tan); aim.set(0, 0.93, 0); } else if (this.mode === 'bust') { const vis = Math.max(1.08, 1.25 / aspect); const y = (T?.tall || 1.45) - 0.08; cam.set(0, y + 0.08, vis / 2 / tan); aim.set(0, y, 0); } else { const vis = aspect < 1 ? 1.9 : Math.max(1.5, 1.15 / aspect); const y = (T?.tall || 1.45) - 0.28; const x = aspect > 1 ? Math.min(0.6, 0.22 + (aspect - 1) * 0.4) : 0; cam.set(x + 0.1, y + 0.1, vis / 2 / tan); aim.set(x, y, 0); }
     const k = this.snap ? 1 : 1 - Math.exp(-dt * 4); this.snap = false; this.cam.lerp(cam, k); this.aim.lerp(aim, k); this.camera.position.copy(this.cam); this.camera.lookAt(this.aim); this.sky.position.copy(this.camera.position);
   }
 }

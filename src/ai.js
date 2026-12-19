@@ -3,6 +3,8 @@ import { sentences } from './speech.js';
 import { PROP_NAMES, PROPS } from './props.js';
 import { ACTS, ENV_NAMES } from './stage.js';
 import { MODELS } from './models.js';
+import { MODELS_EN } from './models.en.js';
+import { EN, L } from './lang.js';
 
 const str = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
 export function cleanQuiz(q) {
@@ -10,13 +12,16 @@ export function cleanQuiz(q) {
   if (!str(q.q, 400) || o.length < 3 || new Set(o).size !== o.length || !Number.isInteger(a) || a < 0 || a >= o.length) return null;
   return { q: str(q.q, 400), o, a, why: str(q.why, 420), n: str(q.n, 60) };
 }
+// L'IA écrit parfois le type d'un élément du tableau en français.
+const KIND_FR = { formule: 'formula', texte: 'text', titre: 'title', liste: 'list', courbe: 'plot', frise: 'timeline', barres: 'bars', schéma: 'flow', schema: 'flow' };
 export function cleanStep(s) {
   if (!s || typeof s !== 'object') return null; const say = str(s.say, 420); const quiz = cleanQuiz(s.quiz); if (!say && !quiz) return null;
   const out = { say: say || quiz.q, act: ACTS.includes(s.act) ? s.act : 'explain' }; if (ENV_NAMES.includes(s.env)) out.env = s.env; if (s.prop === null || s.prop === 'none') out.prop = null; else if (PROPS[s.prop]) out.prop = s.prop;
-  if (Array.isArray(s.board)) out.board = s.board.slice(0, 4); if (s.clear) out.clear = true; if (quiz) out.quiz = quiz; return out;
+  if (Array.isArray(s.board)) out.board = s.board.slice(0, 4).map((b) => (b && typeof b === 'object' && KIND_FR[b.k] ? { ...b, k: KIND_FR[b.k] } : b)); if (s.clear) out.clear = true; if (quiz) out.quiz = quiz; return out;
 }
 
-const RULES = `Tu écris en français correct, pour un lycéen. Tout doit être exact et conforme au programme du lycée français. Écris les maths en Unicode simple (x², √, ∫, ≤, →), jamais en LaTeX ni en Markdown.`;
+const LANGUE = L('', '\nLANGUE : toute ta réponse, chaque texte et chaque valeur du JSON (say, board, q, o, why, n, t, question, hook, fil…) est écrite en anglais (English), naturel et correct. Aucun mot de français.');
+const RULES = `Tu écris en ${L('français', 'anglais (English)')} correct, pour un lycéen. Tout doit être exact et conforme au programme du lycée français. Écris les maths en Unicode simple (x², √, ∫, ≤, →), jamais en LaTeX ni en Markdown.${LANGUE}`;
 
 const PLAN = (ch, me) => `${RULES}
 Tu prépares une leçon particulière pour ${me.name}, sur « ${ch.t} » (${ch.m}, ${ch.n}). Niveau estimé : ${me.level}.${me.misses ? ` Erreurs récentes : ${me.misses}.` : ''}
@@ -27,7 +32,7 @@ Réponds avec un seul objet JSON :
 {"question":"la question de départ, 90 caractères maximum","hook":"ce que dit le professeur pour poser cette situation et cette question, 2 phrases, sans saluer","fil":"le fil rouge précis, avec toutes ses valeurs et les résultats exacts qu'on trouvera","rappel":"la seule chose déjà connue dont on a besoin, en 1 ou 2 phrases simples dites à l'élève","props":["1 à 3 objets 3D liés au fil rouge, parmi ${PROP_NAMES.join(', ')} ; conseillés : ${ch.o.join(', ')}"],"env":"un décor parmi ${ENV_NAMES.join(', ')}","parts":[{"t":"titre court","besoin":"pourquoi on en a besoin maintenant","idee":"la seule idée nouvelle de cette partie","regle":"la règle, formule ou définition exacte écrite au tableau","quiz":"ce que vérifie la question de fin"}]}`;
 
 const strip = (st) => JSON.stringify(st);
-const SAMPLE = () => { const p = MODELS['Maths/Première/Second degré']; return p.parts[2].steps.map(strip).join('\n'); };
+const SAMPLE = () => { const p = (EN ? MODELS_EN : MODELS)['Maths/Première/Second degré']; return p.parts[2].steps.map(strip).join('\n'); };
 const PART = (ch, me, plan, i, told) => `${RULES}
 Tu es ${me.teacher}, professeur particulier de ${me.name}. Tu donnes une leçon animée sur « ${ch.t} » (${ch.m}, ${ch.n}).
 Cours relu, qui fait foi : ${ch.c}
@@ -50,7 +55,7 @@ PÉDAGOGIE, à respecter strictement :
 - La partie finit par un "quiz" sur ce qui vient d'être expliqué, rien d'autre.${i === plan.parts.length - 1 ? '\n- Dernière partie : réponds clairement à la question de départ, résume en 3 points ("list"), montre l\'erreur classique, pose un exercice type contrôle en quiz, puis termine par une phrase d\'encouragement sans quiz.' : ''}
 
 FORMAT : 6 à 8 étapes, UNE étape = UN objet JSON sur UNE ligne, rien d'autre.
-- "say" : 1 à 3 phrases courtes, naturelles, à dire à voix haute (« x au carré », pas « x² »), 260 caractères maximum.
+- "say" : 1 à 3 phrases courtes, naturelles, à dire à voix haute (${L('« x au carré », pas « x² »', '“x squared”, not “x²”')}), 260 caractères maximum.
 - "act" : ${ACTS.join(', ')}. "point" quand on lit le tableau, "think" quand on cherche, "fly" seulement si un "plot" est au tableau.
 - "prop" : seulement si l'objet change, parmi ${plan.props.join(', ')}.
 - "board" : 0 à 2 éléments AJOUTÉS sous les précédents : {"k":"text","t":""} {"k":"accent","t":""} {"k":"formula","t":""} {"k":"list","items":[""]} {"k":"code","t":"ligne1\\nligne2"} {"k":"plot","f":"x^2","min":-3,"max":3,"label":"y = x²"} {"k":"timeline","items":[["1914","attentat"]]} {"k":"bars","items":[["nom",3]]} {"k":"flow","items":["cause","effet"]}. Pas de titre : il est déjà écrit. 45 caractères maximum par texte. Le tableau montre exactement ce qui est dit.
@@ -69,10 +74,10 @@ Réponds uniquement avec un tableau JSON de 7 objets : {"q":"question","o":["4 r
 
 // A second, separate pass. It never sees which answer the first pass gave.
 const SOLVE = (ch, Q) => `Tu corriges des QCM de lycée (${ch.m}, ${ch.n}, « ${ch.t} »). Résous chaque question toi-même, calcul compris, sans supposer qu'elle est bien posée.
-Réponds uniquement avec un tableau JSON, un objet par question : {"i":numéro,"a":index de la seule bonne réponse, ou -1 si aucune ou plusieurs réponses conviennent, ou si l'énoncé est faux, ambigu ou hors programme,"why":"explication juste en une ou deux phrases"}.
+Réponds uniquement avec un tableau JSON, un objet par question : {"i":numéro,"a":index de la seule bonne réponse, ou -1 si aucune ou plusieurs réponses conviennent, ou si l'énoncé est faux, ambigu ou hors programme,"why":"explication juste en une ou deux phrases"}.${LANGUE}
 ${JSON.stringify(Q.map((q, i) => ({ i, q: q.q, o: q.o })))}`;
 const REVIEW = (ch, S, plan) => `Tu es l'inspecteur qui relit une leçon de lycée avant diffusion (${ch.m}, ${ch.n}, « ${ch.t} »). Cours de référence : ${ch.c}
-Vérifie chaque étape : calculs refaits un par un, formules, unités, signes, dates, noms, définitions, réponse et explication des quiz, accord entre ce qui est dit ("say") et le tableau ("board"). Vérifie aussi la progression : chaque étape suit la précédente, aucun mot technique n'arrive sans explication, aucune image étrangère au fil rouge${plan ? ` (${plan.fil})` : ''} n'est introduite. Garde le style et la mise en scène, et le même nombre d'étapes.
+Vérifie chaque étape : calculs refaits un par un, formules, unités, signes, dates, noms, définitions, réponse et explication des quiz, accord entre ce qui est dit ("say") et le tableau ("board"). Vérifie aussi la progression : chaque étape suit la précédente, aucun mot technique n'arrive sans explication, aucune image étrangère au fil rouge${plan ? ` (${plan.fil})` : ''} n'est introduite. Garde le style et la mise en scène, et le même nombre d'étapes.${LANGUE}
 Réponds uniquement avec un tableau JSON des étapes à corriger, vide si tout est exact : [{"i":numéro,"step":{l'étape entière corrigée, mêmes champs}}]. Si une étape est fausse et irréparable : {"i":numéro,"step":null}.
 ${JSON.stringify(S.map((s, i) => ({ i, ...s })))}`;
 
@@ -136,23 +141,23 @@ export function tidy(S, plan, i) {
 // Hello, the question of the day, what we already know, the path.
 export function opening(ch, me, plan) {
   return [
-    { say: `${me.first ? `Salut ${me.name} !` : `On y va, ${me.name} !`} Aujourd’hui : ${ch.t}.`, act: 'wave', env: plan.env, prop: plan.props[0], clear: true, board: [{ k: 'title', t: ch.t }] },
+    { say: L(`${me.first ? `Salut ${me.name} !` : `On y va, ${me.name} !`} Aujourd’hui : ${ch.t}.`, `${me.first ? `Hi ${me.name}!` : `Let’s go, ${me.name}!`} Today: ${ch.t}.`), act: 'wave', env: plan.env, prop: plan.props[0], clear: true, board: [{ k: 'title', t: ch.t }] },
     { say: plan.hook, act: 'explain', board: [{ k: 'accent', t: plan.question }] },
-    ...(plan.rappel ? [{ say: plan.rappel, act: 'explain', board: [{ k: 'text', t: 'Ce que tu sais déjà nous suffit' }] }] : []),
-    { say: 'Voici notre chemin. On avance une étape à la fois, et chacune prépare la suivante.', act: 'point', clear: true, board: [{ k: 'title', t: 'Notre chemin' }, { k: 'list', items: plan.parts.map((p, i) => `${i + 1}. ${p.t}`) }] },
+    ...(plan.rappel ? [{ say: plan.rappel, act: 'explain', board: [{ k: 'text', t: L('Ce que tu sais déjà nous suffit', 'What you already know is enough') }] }] : []),
+    { say: L('Voici notre chemin. On avance une étape à la fois, et chacune prépare la suivante.', 'Here is our path. We go one step at a time, and each step prepares the next one.'), act: 'point', clear: true, board: [{ k: 'title', t: L('Notre chemin', 'Our path') }, { k: 'list', items: plan.parts.map((p, i) => `${i + 1}. ${p.t}`) }] },
   ];
 }
-export const modelOf = (ch) => MODELS[[ch.m, ch.n, ch.t].join('/')] || null;
+export const modelOf = (ch) => (EN ? MODELS_EN : MODELS)[ch.k || [ch.m, ch.n, ch.t].join('/')] || null;
 export function modelParts(m) { return m.parts.map((p, i) => p.steps.map((s, j) => ({ ...s, ...(j === 0 ? { clear: true, board: [{ k: 'title', t: p.t }, ...(s.board || [])], prop: s.prop || m.props[0] } : {}), pt: i }))); }
 
 // No AI and no written lesson: the reviewed summary, point by point, and said to be one.
 export function plainLesson(ch) {
-  const st = sentences(ch.c); const link = ['D’abord.', 'Ensuite.', 'Puis.', 'Et enfin.']; const steps = [{ say: `${ch.t}. Voici le résumé du cours, point par point.`, act: 'explain', prop: ch.o[0], clear: true, board: [{ k: 'title', t: ch.t }] }];
+  const st = sentences(ch.c); const link = L(['D’abord.', 'Ensuite.', 'Puis.', 'Et enfin.'], ['First.', 'Next.', 'Then.', 'And finally.']); const steps = [{ say: `${ch.t}. ${L('Voici le résumé du cours, point par point.', 'Here is the course summary, point by point.')}`, act: 'explain', prop: ch.o[0], clear: true, board: [{ k: 'title', t: ch.t }] }];
   st.forEach((s, i) => { const f = /[=≤≥<>→∫√]|\d\s*[×+]/.test(s) && s.length < 90; steps.push({ say: `${i === st.length - 1 && i ? link[3] : link[Math.min(i, 2)]} ${s}`, act: ACT_LOOP[i % ACT_LOOP.length], clear: i > 0 && i % 3 === 0, board: [...(i > 0 && i % 3 === 0 ? [{ k: 'title', t: ch.t }] : []), { k: f ? 'formula' : 'text', t: s.replace(/\.$/, '') }] }); });
-  steps.push({ say: 'Vérifions que c’est clair.', act: 'think', quiz: bankQuiz(ch) }, { say: 'C’était le résumé. Fais le QCM pour fixer tout ça.', act: 'cheer' }); return steps;
+  steps.push({ say: L('Vérifions que c’est clair.', 'Let’s check that it is clear.'), act: 'think', quiz: bankQuiz(ch) }, { say: L('C’était le résumé. Fais le QCM pour fixer tout ça.', 'That was the summary. Take the quiz to make it stick.'), act: 'cheer' }); return steps;
 }
 // Sans l'IA, une question trouve sa réponse dans nos cours relus.
-const VIDES = new Set('avec pour dans quoi quel quelle quels quelles est sont une des les que qui comment pourquoi faire fait plus moins moi toi mon ton cest quest explique expliquer peux tu donne veut dire cela cette ces aux par sur sous entre tout tous sert servir'.split(' '));
+const VIDES = new Set('avec pour dans quoi quel quelle quels quelles est sont une des les que qui comment pourquoi faire fait plus moins moi toi mon ton cest quest explique expliquer peux tu donne veut dire cela cette ces aux par sur sous entre tout tous sert servir the what how why who when where which are does did can could you your give tell show explain mean means for with and about this that from into work works used use help want know understand please'.split(' '));
 const mots = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter((x) => x.length > 2 && !VIDES.has(x)).map((x) => x.replace(/(s|x|es)$/, ''));
 export function findCourse(question, bank, ch, cls) {
   const Q = [...new Set(mots(question))]; if (!Q.length) return ch || null; let best = null;

@@ -1,7 +1,7 @@
 // The pupil's account: profile, level on each chapter, history.
 // Saved on the device at once, and in the private space of the signed-in person when there is one.
 const KEY = 'zerda-1'; const EMPTY = () => ({ v: 1, at: 0, profile: null, ch: {}, log: [], miss: [] });
-export const keyOf = (c) => [c.m, c.n, c.t].join('/');
+export const keyOf = (c) => c.k || [c.m, c.n, c.t].join('/'); // same key in both languages
 export class Store {
   constructor() { this.s = EMPTY(); this.remote = null; this.ready = false; try { const x = JSON.parse(localStorage.getItem(KEY)); if (x?.v === 1) this.s = { ...EMPTY(), ...x }; } catch { /* private mode */ } }
   async connect() {

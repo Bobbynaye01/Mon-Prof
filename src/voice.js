@@ -2,6 +2,7 @@
 // recorded sentences (public/voix) or the local voice server (npm run voix), then the device voice.
 // Keeps the same rhythm in silence if sound is off.
 import { SERVEUR_VOIX } from './config.js';
+import { LANG, tr } from './lang.js';
 import { speakable, breaths, soundKey, withoutName } from './speech.js';
 
 const CLAUDE = [{ id: 'rounded', name: 'Ronde' }, { id: 'buttery', name: 'Veloutée' }, { id: 'airy', name: 'Aérienne' }, { id: 'glassy', name: 'Claire' }];
@@ -15,8 +16,8 @@ export class Voice {
     const local = ['localhost', '127.0.0.1'].includes(globalThis.location?.hostname);
     const [tts, kept, live] = await Promise.all([Promise.resolve(window.claude?.use?.('tts')).catch(() => null), read('voix/index.json', 8000), !window.claude && (local || SERVEUR_VOIX) ? read(`${LIVE}/voix`, local ? 1500 : 5000) : null]);
     this.tts = tts || null; const all = new Map();
-    for (const v of kept?.voix || []) all.set(v.id, { id: `f:${v.id}`, dir: v.id, name: v.nom, male: v.genre === 'm', keys: new Set(v.phrases) });
-    for (const v of live?.voix || []) all.set(v.id, { id: `f:${v.id}`, dir: v.id, name: v.nom, male: v.genre === 'm', keys: new Set(), ...all.get(v.id), live: true });
+    for (const v of kept?.voix || []) if ((v.langue || 'fr') === LANG) all.set(v.id, { id: `f:${v.id}`, dir: v.id, name: v.nom, male: v.genre === 'm', keys: new Set(v.phrases) });
+    for (const v of live?.voix || []) if ((v.langue || 'fr') === LANG) all.set(v.id, { id: `f:${v.id}`, dir: v.id, name: v.nom, male: v.genre === 'm', keys: new Set(), ...all.get(v.id), live: true });
     this.files = [...all.values()]; return !!this.tts || this.files.length > 0;
   }
   // With recorded voices, they are the only choice: the others stay as a silent safety net.
@@ -26,8 +27,8 @@ export class Voice {
   get natural() { return !!this.tts && CLAUDE.some((v) => v.id === this.current().id); }
 
   // Resolves when the sentence is finished, whatever happens to the audio.
-  speak(text) {
-    this.stop();
+  speak(words) {
+    this.stop(); const text = tr(words);
     return new Promise((resolve) => {
       const line = { text, at: 0, t: 0, audio: false, over: false, speed: 15 * this.opt.rate };
       line.end = () => { if (!line.over) { line.over = true; if (this.line === line) this.line = null; resolve(); } };
@@ -38,7 +39,7 @@ export class Voice {
       const say = speakable(text).slice(0, 1900);
       if (this.natural) {
         line.audio = true; line.wait = true;
-        this.tts.speak(say, { voice: v.id, rate: this.opt.rate, language: 'fr' }).then(line.end).catch((e) => {
+        this.tts.speak(say, { voice: v.id, rate: this.opt.rate, language: LANG }).then(line.end).catch((e) => {
           if (line.over) return;
           if (['not_granted', 'capability_disabled', 'not_declared'].includes(e?.code)) this.tts = null;
           this.lastError = e?.code; line.audio = false; line.wait = false;
@@ -72,7 +73,7 @@ export class Voice {
     line.end();
   }
   device(line, say, from = 0) {
-    const s = window.speechSynthesis; const v = (s?.getVoices() || []).filter((x) => x.lang.toLowerCase().startsWith('fr'));
+    const s = window.speechSynthesis; const v = (s?.getVoices() || []).filter((x) => x.lang.toLowerCase().startsWith(LANG));
     const voice = v.find((x) => /natural|premium|enhanced|siri/i.test(x.name)) || v.find((x) => /google/i.test(x.name)) || v[0];
     if (!voice) return;
     const u = new SpeechSynthesisUtterance(say); u.voice = voice; u.lang = voice.lang; u.rate = this.opt.rate; line.u = u; line.audio = true;

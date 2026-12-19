@@ -1,6 +1,6 @@
 // Hors connexion : l'application s'ouvre sans réseau, et chaque leçon écoutée reste disponible.
 const V = '__VERSION__'; const SOCLE = `socle-${V}`; const MEDIAS = 'medias-1';
-const BASE = ['./', 'app.js', 'programme.json', 'grandstander.woff2', 'manifest.webmanifest', 'icones/icone-192.png', ...['leo', 'mila', 'kai', 'ivy', 'ruby', 'rose'].map((a) => `avatars/${a}.jpg`)];
+const BASE = ['./', 'app.js', 'programme.json', 'programme.en.json', 'grandstander.woff2', 'texte-400.woff2', 'texte-700.woff2', 'manifest.webmanifest', 'icones/icone-192.png', ...['leo', 'mila', 'kai', 'ivy', 'ruby', 'rose'].map((a) => `avatars/${a}.jpg`)];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(SOCLE).then((c) => c.addAll(BASE.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('socle-') && x !== SOCLE).map((x) => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {

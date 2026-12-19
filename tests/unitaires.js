@@ -35,3 +35,4 @@ ok('découpage en phrases',JSON.stringify(breaths('Exact, bien joué ! 5! = 120.
 ok('clé stable',soundKey("l’aire")===soundKey("l'aire")&&soundKey('a')!==soundKey('b'));
 ok('sans le prénom',withoutName('On y va, Awa !','Awa')==='On y va !'&&withoutName('Bravo Awa !','Awa')==='Bravo !');
 const M0=fs.readFileSync('src/main.js','utf8');for(const x of ['Exact, bien joué !','Oui, c’est ça !','Parfait !','Bravo, tu as compris !','Pas tout à fait, on regarde ensemble. La bonne réponse est : ','On vérifie avec un petit QCM ?','Sans faute !','Bien, tu tiens le bon bout.','On va reprendre ça ensemble.','et je vais t’aider toute l’année. Choisis une matière.','Est-ce que ma voix te plaît ?'])ok('phrase enregistrable : '+x,M0.includes(x)&&fs.readFileSync('outils/phrases.js','utf8').includes(x));
+ok('formule en français',cleanStep({say:'a',board:[{k:'formule',t:'x=1'}]}).board[0].k==='formula');
