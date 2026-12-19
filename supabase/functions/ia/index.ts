@@ -7,11 +7,16 @@ const MODELES = (Deno.env.get('IA_MODELES') ?? 'openai/gpt-oss-120b,openai/gpt-o
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
 const dire = (code: number, corps: unknown) => new Response(JSON.stringify(corps), { status: code, headers: { ...CORS, 'Content-Type': 'application/json' } });
-const REGLE = 'Tu travailles uniquement pour une application de révision destinée à des lycéens, parfois mineurs. Réponds seulement à ce qui concerne les cours, la méthode de travail ou l\'orientation scolaire ; pour le reste, refuse gentiment en une phrase et propose de revenir au cours. Reste adapté à un public mineur. Ne demande aucune information personnelle. Si un élève parle d\'un danger ou d\'une grande détresse, réponds avec douceur et invite-le à en parler tout de suite à un adulte de confiance ou aux urgences.';
+const REGLE = 'Tu travailles uniquement pour une application de révision destinée à des lycéens, parfois mineurs. Réponds seulement à ce qui concerne les cours, la méthode de travail ou l\'orientation scolaire ; pour le reste, refuse gentiment en une phrase et propose de revenir au cours. Reste adapté à un public mineur. Ne demande aucune information personnelle. Si un élève parle d\'un danger ou d\'une grande détresse, réponds avec douceur et invite-le à en parler tout de suite à un adulte de confiance ou aux urgences. N\'écris jamais de LaTeX ni de Markdown : écris les formules avec des caractères simples, par exemple Δ = b² − 4ac, √x, 3 × 10⁸.';
+// Secret IA_CLE, ou à défaut une clé Groq enregistrée sous un autre nom.
+const trouverCle = () => (Deno.env.get('IA_CLE') ?? Object.values(Deno.env.toObject()).find((v) => v.trim().startsWith('gsk_')) ?? '').trim();
+// Si du LaTeX passe quand même : les délimiteurs et les exposants simples deviennent du texte.
+const EXP: Record<string, string> = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻', 'n': 'ⁿ' };
+const propre = (t: string) => t.replace(/\\{1,2}[()[\]]/g, '').replace(/\*\*/g, '').replace(/\^\{?([-0-9n]+)\}?/g, (_, x) => [...x].map((c) => EXP[c] ?? c).join(''));
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
-  const cle = (Deno.env.get('IA_CLE') ?? Deno.env.get('GROQ_API_KEY') ?? '').trim();
+  const cle = trouverCle();
   if (req.method === 'GET') return dire(200, { pret: !!cle });
   if (req.method !== 'POST') return dire(405, { code: 'methode' });
   if (!cle) return dire(503, { code: 'non_configure' });
@@ -32,7 +37,7 @@ Deno.serve(async (req) => {
   let dernier = 502;
   for (const model of MODELES) {
     const r = await fetch(URL_IA, { method: 'POST', headers: { Authorization: `Bearer ${cle}`, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(60000), body: JSON.stringify({ model, messages: [{ role: 'system', content: REGLE }, ...messages], temperature: 0.4, max_tokens: 3000, ...(model.includes('gpt-oss') ? { reasoning_effort: 'low' } : {}) }) }).catch((e) => { console.error(model, String(e)); return null; });
-    if (r?.ok) { const j = await r.json(); const texte = j?.choices?.[0]?.message?.content; if (texte) return dire(200, { texte }); } else if (r) { dernier = r.status; console.error(model, r.status, (await r.text()).slice(0, 300)); }
+    if (r?.ok) { const j = await r.json(); const texte = j?.choices?.[0]?.message?.content; if (texte) return dire(200, { texte: propre(texte) }); } else if (r) { dernier = r.status; console.error(model, r.status, (await r.text()).slice(0, 300)); }
   }
   return dire(dernier === 429 ? 429 : 502, { code: dernier === 429 ? 'rate_limited' : 'modele' });
 });
