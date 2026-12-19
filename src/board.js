@@ -37,7 +37,8 @@ export class Board {
     if (clear) this.clear();
     for (const it of (Array.isArray(list) ? list : [])) { const m = this.measure(it); if (m) this.items.push({ ...m, born: 0 }); }
     const title = this.items[0]?.k === 'title' ? this.items[0] : null; // keep the title, drop the oldest lines
-    while (this.items.reduce((a, b) => a + b.h, 0) > BH - 40 && this.items.length > 1) this.items.splice(title ? 1 : 0, 1);
+    for (const it of this.items) if (it.k === 'plot') it.h = Math.min(400, BH - 41 - (title?.h || 0)); // a two-line title must not push the curve out
+    while (this.items.reduce((a, b) => a + b.h, 0) > BH - 40 && this.items.length > (title ? 2 : 1)) this.items.splice(title ? 1 : 0, 1);
     this.curve = this.items.find((x) => x.k === 'plot') || null; this.dirty = true;
   }
   wrap(text, font, width) {

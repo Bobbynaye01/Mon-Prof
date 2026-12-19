@@ -73,6 +73,7 @@ export class Voice {
     line.end();
   }
   device(line, say, from = 0) {
+    if (this.files.length) return; // Estelle et Victor seulement : une phrase sans enregistrement s'affiche, sans voix robot
     const s = window.speechSynthesis; const v = (s?.getVoices() || []).filter((x) => x.lang.toLowerCase().startsWith(LANG));
     const voice = v.find((x) => /natural|premium|enhanced|siri/i.test(x.name)) || v.find((x) => /google/i.test(x.name)) || v[0];
     if (!voice) return;
